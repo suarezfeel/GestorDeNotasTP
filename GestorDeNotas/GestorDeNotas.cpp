@@ -183,14 +183,14 @@ float consultarEstudiante(const vector<float> &promedios, int indiceEstudiante) 
     return promedios[indiceEstudiante];
 }
 void generarReporte(const vector<string>& nombres, const vector<float>& promedios) {
-     const float notaMin =3.0f; 
+     const float notaMin = 3.0f; 
      int n=promedios.size(); 
     
        float mayorPromedio = mayor(promedios, 0, n-1 );
        float menorPromedio = menor (promedios, 0, n-1);
        float promedioDePromedios=sumatotal(promedios,0,n-1)/n;
        
-       cout<<"Reporte del curso"<<endl; 
+       cout<<"\t Reporte del curso \t"<<endl; 
 
      
     cout << "Promedio mas alto: " << mayorPromedio << " -> ";
@@ -332,6 +332,7 @@ float promedioDePromedios(const vector<float>& v) {
                 }
                 case 5: {
                     generarReporte(nombres, promedios);
+                    cout << "Reporte generado exitosamente." << endl;
                     break; 
                 }
                 case 0: {

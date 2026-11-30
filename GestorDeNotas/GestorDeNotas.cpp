@@ -324,7 +324,7 @@ float promedioDePromedios(const vector<float>& v) {
                     int n=nombres.size(); 
                     mergeSort(notas,nombres,promedios,0, n-1, true);
                     if (buscarEstudiante(nombres, nombreNuevo, 0, n-1) !=-1) {
-                        cout<<"Ese estudiante ya exite"<<endl; 
+                        cout<<"Ese estudiante ya existe"<<endl; 
                         break; 
                     }
 

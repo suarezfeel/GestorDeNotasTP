@@ -16,6 +16,9 @@
 #include <chrono>
 #include <thread>
 using namespace std;
+/**
+ * @brief Imprime en consola el arte en caracteres braille del menú.
+ */
 void imprimirArte() {
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀" << endl;
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀" << endl;
@@ -43,6 +46,11 @@ void imprimirArte() {
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠔⠉⠀⠀⢽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣼⣻⢷⣯⡽⣞⣷⣻⡼⣡⢋⡔⠣⠜⡐⢐⠠⡓⣤⣙⣲⣽⣻⢷" << endl;
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡿⣽⣞⣷⣻⡴⣣⢜⡱⣊⡕⣊⠠⡙⡰⣭⢷⣯⣿⢿" << endl;
 }
+/**
+ * @brief Muestra una cuenta regresiva de 5 segundos y limpia la consola.
+ *
+ * Usa "cls" en Windows y "clear" en los demás sistemas.
+ */
 void limpiarPantalla() {
     for(int i = 5; i > 0; i--) {
     cout << "\n La pantalla se limpiara en " << i << "..." << endl;
@@ -54,7 +62,15 @@ void limpiarPantalla() {
     system("clear");
     #endif
 }
-
+/**
+ * @brief Carga los estudiantes y sus notas desde un archivo de texto.
+ *
+ * Cada línea del archivo tiene el formato: nombre nota1 nota2 nota3 nota4.
+ *
+ * @param[out] notas Matriz donde se guardan las notas de cada estudiante.
+ * @param[out] nombres Vector donde se guardan los nombres.
+ * @param[in] nombreArchivo Nombre del archivo a leer (por ejemplo "notas.txt").
+ */
 void cargarNotas(vector<vector<float>>& notas, vector<string>& nombres, const string& nombreArchivo) {
     ifstream archivo(nombreArchivo);
     if (!archivo.is_open()) {
@@ -79,6 +95,14 @@ void cargarNotas(vector<vector<float>>& notas, vector<string>& nombres, const st
     }
     archivo.close();
 }
+/**
+ * @brief Calcula el promedio de las notas de un estudiante y lo agrega al vector.
+ *
+ * Si la fila está vacía, agrega un promedio de 0.
+ *
+ * @param[in] fila Notas del estudiante.
+ * @param[in,out] promedios Vector de promedios; al final se le agrega el nuevo.
+ */
 void calcularPromedio(const vector<float>& fila, vector<float>& promedios) {
     if (fila.empty()) {
         cout << "No hay notas para calcular el promedio." << endl;
@@ -91,7 +115,19 @@ void calcularPromedio(const vector<float>& fila, vector<float>& promedios) {
     }
     promedios.push_back(suma / fila.size());
 }
-// porNombre = true: ordena alfabéticamente (A-Z); false: de mayor a menor promedio
+/**
+ * @brief Mezcla dos mitades ya ordenadas de los vectores (paso de combinar del merge sort).
+ *
+ * Mueve notas, nombres y promedios al mismo tiempo para que sigan sincronizados.
+ *
+ * @param[in,out] notas Matriz de notas.
+ * @param[in,out] nombres Vector de nombres.
+ * @param[in,out] promedios Vector de promedios.
+ * @param[in] ini Primera posición de la mitad izquierda.
+ * @param[in] mitad Última posición de la mitad izquierda.
+ * @param[in] fin Última posición de la mitad derecha.
+ * @param[in] porNombre true ordena alfabéticamente (A-Z); false ordena por promedio de mayor a menor.
+ */
 void mezclar(vector<vector<float>>& notas, vector<string>& nombres, vector<float>& promedios, int ini, int mitad, int fin, bool porNombre) {
     vector<vector<float>> auxNotas;
     vector<string> auxNombres;
@@ -143,7 +179,16 @@ void mezclar(vector<vector<float>>& notas, vector<string>& nombres, vector<float
         promedios[ini + k] = auxPromedios[k];
     }
 }
-
+/**
+ * @brief Ordena los estudiantes con merge sort (dividir y conquistar).
+ *
+ * @param[in,out] notas Matriz de notas.
+ * @param[in,out] nombres Vector de nombres.
+ * @param[in,out] promedios Vector de promedios.
+ * @param[in] ini Primera posición del rango a ordenar.
+ * @param[in] fin Última posición del rango a ordenar.
+ * @param[in] porNombre true ordena por nombre (A-Z); false ordena por promedio (mayor a menor).
+ */
 void mergeSort(vector<vector<float>>& notas, vector<string>& nombres, vector<float>& promedios, int ini, int fin, bool porNombre) {
     if (ini >= fin) return; // Caso base: 0 o 1 estudiante ya está ordenado
 
@@ -152,7 +197,14 @@ void mergeSort(vector<vector<float>>& notas, vector<string>& nombres, vector<flo
     mergeSort(notas, nombres, promedios, mitad + 1, fin, porNombre);
     mezclar(notas, nombres, promedios, ini, mitad, fin, porNombre);
 }
-
+/**
+ * @brief Encuentra el mayor valor de un vector con dividir y conquistar.
+ *
+ * @param[in] v Vector de valores.
+ * @param[in] inicio Primera posición del rango.
+ * @param[in] final Última posición del rango.
+ * @return El mayor valor dentro del rango.
+ */
 float mayor(const vector<float>& v, int inicio, int final) {
     if (inicio==final) return v[inicio];
     int mitad=(inicio + final )/ 2;
@@ -164,7 +216,14 @@ float mayor(const vector<float>& v, int inicio, int final) {
         return dere;
     }
 }
-
+/**
+ * @brief Encuentra el menor valor de un vector con dividir y conquistar.
+ *
+ * @param[in] v Vector de valores.
+ * @param[in] inicio Primera posición del rango.
+ * @param[in] final Última posición del rango.
+ * @return El menor valor dentro del rango.
+ */
 float menor(const vector<float>& v, int inicio, int final) {
     if (inicio==final) return v[inicio];
     int mitad=(inicio + final )/ 2;
@@ -176,13 +235,30 @@ float menor(const vector<float>& v, int inicio, int final) {
         return dere;
     }
 }
-
+/**
+ * @brief Suma los valores de un vector con dividir y conquistar.
+ *
+ * @param[in] v Vector de valores.
+ * @param[in] inicio Primera posición del rango.
+ * @param[in] final Última posición del rango.
+ * @return La suma de los valores dentro del rango.
+ */
 float sumatotal(const vector<float>& v, int inicio, int final) {
     if (inicio== final) return v[inicio];
     int mitad = (inicio +final) / 2; 
     return sumatotal(v,inicio,mitad)+ sumatotal(v,mitad + 1,final);
 }
-
+/**
+ * @brief Busca un estudiante por nombre con búsqueda binaria recursiva.
+ *
+ * Los nombres deben estar ordenados alfabéticamente (A-Z).
+ *
+ * @param[in] nombres Vector de nombres ordenado.
+ * @param[in] buscado Nombre del estudiante a buscar.
+ * @param[in] ini Primera posición del rango de búsqueda.
+ * @param[in] fin Última posición del rango de búsqueda.
+ * @return La posición del estudiante, o -1 si no está en la lista.
+ */
 int buscarEstudiante(const vector<string>& nombres, const string& buscado, int ini, int fin) {
     if (ini > fin) {
         return -1;                 
@@ -196,10 +272,25 @@ int buscarEstudiante(const vector<string>& nombres, const string& buscado, int i
     }
     return buscarEstudiante(nombres, buscado, mitad + 1, fin);      
 }
-
+/**
+ * @brief Obtiene el promedio de un estudiante.
+ *
+ * @param[in] promedios Vector de promedios.
+ * @param[in] indiceEstudiante Posición del estudiante en el vector.
+ * @return El promedio del estudiante.
+ */
 float consultarEstudiante(const vector<float> &promedios, int indiceEstudiante) {
     return promedios[indiceEstudiante];
 }
+/**
+ * @brief Imprime el reporte del curso.
+ *
+ * Muestra el promedio más alto y el más bajo con sus estudiantes, el promedio
+ * de promedios, y las listas de aprobados y reprobados (nota mínima 3.0).
+ *
+ * @param[in] nombres Vector de nombres.
+ * @param[in] promedios Vector de promedios (no debe estar vacío).
+ */
 void generarReporte(const vector<string>& nombres, const vector<float>& promedios) {
      const float notaMin = 3.0f; 
      int n=promedios.size(); 
@@ -246,10 +337,20 @@ void generarReporte(const vector<string>& nombres, const vector<float>& promedio
         }
     
 }
+/**
+ * @brief Calcula el promedio de todos los valores de un vector.
+ *
+ * @param[in] v Vector de promedios (no debe estar vacío).
+ * @return El promedio de los valores.
+ */
 float promedioDePromedios(const vector<float>& v) {
     return sumatotal(v, 0, v.size() - 1) / v.size();
 }
-
+/**
+ * @brief Programa principal: carga las notas y muestra el menú del gestor.
+ *
+ * @return 0 si el programa termina correctamente.
+ */
  int main () { 
     #ifdef _WIN32
         system("chcp 65001 > nul"); // Consola en UTF-8 para que se vean los caracteres braille
@@ -280,7 +381,7 @@ float promedioDePromedios(const vector<float>& v) {
             cin.ignore(10000, '\n');
             eleccion = -1; // Cae en default
         }
-        if (nombres.empty() && eleccion >= 1 && eleccion <= 3 || eleccion== 5) {
+        if (nombres.empty() && (eleccion >= 1 && eleccion <= 3 || eleccion== 5) ) {
             cout << "No hay datos" << endl;
         }
         else {
@@ -336,7 +437,7 @@ float promedioDePromedios(const vector<float>& v) {
                         if (cin.fail()) {
                             cin.clear(); 
                             cin.ignore(10000, '\n');
-                            cout<<"Entrada invalida. porfavor,ingrese un numero valido";
+                            cout<<"Entrada invalida. porfavor,ingrese un numero valido"<<endl; 
                             continue; 
                         }
                         if (nota<0 || nota>5) {

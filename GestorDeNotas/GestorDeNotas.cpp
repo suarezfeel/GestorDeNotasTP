@@ -13,7 +13,6 @@
 #include <fstream>
 #include <sstream>
 #include <string>
-#include <algorithm> 
 #include <chrono>
 #include <thread>
 using namespace std;
@@ -92,7 +91,8 @@ void calcularPromedio(const vector<float>& fila, vector<float>& promedios) {
     }
     promedios.push_back(suma / fila.size());
 }
-void mezclar(vector<vector<float>>& notas, vector<string>& nombres, vector<float>& promedios, int ini, int mitad, int fin) {
+// porNombre = true: ordena alfabéticamente (A-Z); false: de mayor a menor promedio
+void mezclar(vector<vector<float>>& notas, vector<string>& nombres, vector<float>& promedios, int ini, int mitad, int fin, bool porNombre) {
     vector<vector<float>> auxNotas;
     vector<string> auxNombres;
     vector<float> auxPromedios;
@@ -101,8 +101,13 @@ void mezclar(vector<vector<float>>& notas, vector<string>& nombres, vector<float
     int j = mitad + 1;
 
     while (i <= mitad && j <= fin) {
-        // Ordenar de mayor a menor promedio; si son iguales, mantiene el orden original
-        if (promedios[i] >= promedios[j]) {
+        bool tomarIzq;
+        if (porNombre) {
+            tomarIzq = nombres[i] <= nombres[j];       // alfabético A-Z
+        } else {
+            tomarIzq = promedios[i] >= promedios[j];   // mayor a menor promedio
+        }
+        if (tomarIzq) {
             auxNotas.push_back(notas[i]);
             auxNombres.push_back(nombres[i]);
             auxPromedios.push_back(promedios[i]);
@@ -139,29 +144,37 @@ void mezclar(vector<vector<float>>& notas, vector<string>& nombres, vector<float
     }
 }
 
-void mergeSort(vector<vector<float>>& notas, vector<string>& nombres, vector<float>& promedios, int ini, int fin) {
+void mergeSort(vector<vector<float>>& notas, vector<string>& nombres, vector<float>& promedios, int ini, int fin, bool porNombre) {
     if (ini >= fin) return; // Caso base: 0 o 1 estudiante ya está ordenado
 
     int mitad = (ini + fin) / 2;
-    mergeSort(notas, nombres, promedios, ini, mitad);
-    mergeSort(notas, nombres, promedios, mitad + 1, fin);
-    mezclar(notas, nombres, promedios, ini, mitad, fin);
+    mergeSort(notas, nombres, promedios, ini, mitad, porNombre);
+    mergeSort(notas, nombres, promedios, mitad + 1, fin, porNombre);
+    mezclar(notas, nombres, promedios, ini, mitad, fin, porNombre);
 }
 
 float mayor(const vector<float>& v, int inicio, int final) {
     if (inicio==final) return v[inicio];
     int mitad=(inicio + final )/ 2;
     float izq= mayor(v,inicio,mitad); 
-    float dere=mayor (v, mitad + 1,final );
-    return max(izq,dere); 
-
+    float dere=mayor(v, mitad + 1,final );
+    if (izq > dere) {
+        return izq;
+    } else {
+        return dere;
+    }
 }
+
 float menor(const vector<float>& v, int inicio, int final) {
     if (inicio==final) return v[inicio];
     int mitad=(inicio + final )/ 2;
     float izq= menor(v,inicio,mitad); 
-    float dere=menor (v, mitad + 1,final );
-    return min(izq,dere); 
+    float dere=menor(v, mitad + 1,final );
+    if (izq < dere) {
+        return izq;
+    } else {
+        return dere;
+    }
 }
 
 float sumatotal(const vector<float>& v, int inicio, int final) {
@@ -169,16 +182,21 @@ float sumatotal(const vector<float>& v, int inicio, int final) {
     int mitad = (inicio +final) / 2; 
     return sumatotal(v,inicio,mitad)+ sumatotal(v,mitad + 1,final);
 }
-int buscarEstudiante(const vector<string>& nombres, const string& buscado, int indice) {
-    if(indice >= static_cast<int>(nombres.size())){
-        return -1;
-    }
-    if (nombres[indice] == buscado){
-        return indice;
-    }
-    return buscarEstudiante(nombres, buscado, indice +1);
 
+int buscarEstudiante(const vector<string>& nombres, const string& buscado, int ini, int fin) {
+    if (ini > fin) {
+        return -1;                 
+    }
+    int mitad = (ini + fin) / 2;
+    if (nombres[mitad] == buscado) {
+        return mitad;              
+    }
+    if (buscado < nombres[mitad]) {
+        return buscarEstudiante(nombres, buscado, ini, mitad - 1);   
+    }
+    return buscarEstudiante(nombres, buscado, mitad + 1, fin);      
 }
+
 float consultarEstudiante(const vector<float> &promedios, int indiceEstudiante) {
     return promedios[indiceEstudiante];
 }
@@ -262,7 +280,7 @@ float promedioDePromedios(const vector<float>& v) {
             cin.ignore(10000, '\n');
             eleccion = -1; // Cae en default
         }
-        if (nombres.empty() && eleccion >= 1 && eleccion <= 3) {
+        if (nombres.empty() && eleccion >= 1 && eleccion <= 3 || eleccion== 5) {
             cout << "No hay datos" << endl;
         }
         else {
@@ -270,8 +288,11 @@ float promedioDePromedios(const vector<float>& v) {
                 case 1: {
                     cout<<"Ingrese el nombre del estudiante a buscar: ";
                     cin >>  buscado;
-                    if (buscarEstudiante(nombres, buscado, 0) != -1) {
-                        cout << "El estudiante " << buscado << " se encuenta en la posición " << buscarEstudiante(nombres,buscado,0) << " y tiene un promedio de " << consultarEstudiante(promedios, buscarEstudiante(nombres, buscado,0)) << endl;
+
+                    mergeSort(notas, nombres, promedios,0, nombres.size() -1,true); 
+                    int posicion= buscarEstudiante(nombres, buscado,0, nombres.size() - 1); 
+                    if (posicion != -1) {
+                        cout << "El estudiante " << buscado << " se encuentra en la posición " << posicion + 1 << " y tiene un promedio de " << consultarEstudiante(promedios,posicion)<< endl;
                         break;
                     } 
                     else {
@@ -280,7 +301,7 @@ float promedioDePromedios(const vector<float>& v) {
                     }
                 }
                 case 2: {
-                    mergeSort(notas, nombres, promedios, 0, nombres.size() - 1);
+                    mergeSort(notas, nombres, promedios, 0, nombres.size() - 1,false );
                     for (size_t i = 0; i < nombres.size(); i++) {
                         cout << i + 1 << "  " << nombres[i] << "  " << promedios[i] << endl;
                     }
@@ -297,38 +318,50 @@ float promedioDePromedios(const vector<float>& v) {
                 }
                 case 4: {
                     string nombreNuevo;
-                    cout << "Ingrese el nombre del nuevo estudiante: ";
+                    cout << "Ingrese el nombre del nuevo estudiante (Una sola palabra): ";
                     cin >> nombreNuevo;
-                    vector<float> notasNuevas;
-                    float nota;
-                    cout << "Ingrese las notas del estudiante (ingrese -1 para terminar):" << endl;
-                    while (true) {
-                        cin >> nota;
+                    
+                    int n=nombres.size(); 
+                    mergeSort(notas,nombres,promedios,0, n-1, true);
+                    if (buscarEstudiante(nombres, nombreNuevo, 0, n-1) !=-1) {
+                        cout<<"Ese estudiante ya exite"<<endl; 
+                        break; 
+                    }
+
+                    vector<float>notasNuevas; 
+                    float nota; 
+                    cout<<"Ingrese las 4 notas del estudiante (entre 0 y 5)"<<endl; 
+                    while (notasNuevas.size()< 4) {
+                        cin>>nota; 
                         if (cin.fail()) {
-                            cin.clear();
+                            cin.clear(); 
                             cin.ignore(10000, '\n');
-                            cout << "Entrada inválida. Por favor, ingrese un número válido." << endl;
-                            continue;
+                            cout<<"Entrada invalida. porfavor,ingrese un numero valido";
+                            continue; 
                         }
-                        if (nota == -1) break;
-                        notasNuevas.push_back(nota);
+                        if (nota<0 || nota>5) {
+                            cout<<"La nota debe estar entre 0 y 5"<<endl; 
+                            continue; 
+                        }
+                        notasNuevas.push_back(nota); 
                     }
                     ofstream archivo("notas.txt", ios::app);
                     if (!archivo.is_open()) {
-                        cerr << "ERROR: no se pudo abrir notas.txt para escribir" << endl;
-                        break;
+                        cerr<<"ERROR: no se pudo abrir notas.txt para escribir"<<endl; 
+                        break; 
                     }
-                    archivo << "\n" << nombreNuevo;
-                    for (float n : notasNuevas) {
-                        archivo << " " << n;
+                    archivo<<"\n"<<nombreNuevo;
+                    for(float n: notasNuevas) {
+                        archivo<<" "<<n; 
                     }
-                    archivo << endl;
+                    archivo<<endl; 
                     nombres.push_back(nombreNuevo);
                     notas.push_back(notasNuevas);
-                    calcularPromedio(notasNuevas, promedios);
-                    cout << "Estudiante agregado exitosamente." << endl;
-                    archivo.close();
-                    break;
+                    notas.push_back(notasNuevas);
+                    calcularPromedio(notasNuevas,promedios);
+                    cout<<"Estudiante Agregado Exitosamente"<<endl; 
+                    archivo.close(); 
+                    break; 
                 }
                 case 5: {
                     generarReporte(nombres, promedios);

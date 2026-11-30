@@ -18,3 +18,11 @@ Mariana: 4.2 4.4 4.0 4.5
 Nicolás: 3.3 3.6 3.8 3.4
 Isabella: 4.7 4.5 4.9 4.6
 Juanito 5.0 4.5 3.7
+
+pepe 5 2.3 3 3.4
+
+simonn 5 5 5 4
+
+martinaa 4 2 2 1
+
+jeremiasAndres 4.5 4 4 4

@@ -15,12 +15,24 @@
 #include <string>
 #include <chrono>
 #include <thread>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 using namespace std;
+
+// Códigos de color ANSI
+const string RESET   = "\033[0m";
+const string ROJO    = "\033[31m";
+const string VERDE   = "\033[32m";
+const string AMARILLO= "\033[33m";
+const string AZUL    = "\033[34m";
+const string CIAN    = "\033[36m";
+const string NEGRITA = "\033[1m";
 /**
  * @brief Imprime en consola el arte en caracteres braille del menú.
  */
 void imprimirArte() {
-    cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀" << endl;
+    cout << VERDE << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀" << endl;
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀" << endl;
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⡀⠀⠀⠀⠀⠀⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀" << endl;
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⡿⠇⠀⠀⠀⠀⢻⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀" << endl;
@@ -44,7 +56,7 @@ void imprimirArte() {
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠐⠹⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢯⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠒⡈⠀⡀⠄⡑⠢⣉⠴⣈⣆" << endl;
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢯⣏⡴⣶⣵⣢⢤⢠⡀⡄⢠⠐⡰⢌⡱⠀⡁⡀⠆⡥⠆⡥⣛⡽⣾" << endl;
     cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠔⠉⠀⠀⢽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣼⣻⢷⣯⡽⣞⣷⣻⡼⣡⢋⡔⠣⠜⡐⢐⠠⡓⣤⣙⣲⣽⣻⢷" << endl;
-    cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡿⣽⣞⣷⣻⡴⣣⢜⡱⣊⡕⣊⠠⡙⡰⣭⢷⣯⣿⢿" << endl;
+    cout << "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡿⣽⣞⣷⣻⡴⣣⢜⡱⣊⡕⣊⠠⡙⡰⣭⢷⣯⣿⢿\n" << RESET << endl;
 }
 /**
  * @brief Muestra una cuenta regresiva de 5 segundos y limpia la consola.
@@ -63,6 +75,32 @@ void limpiarPantalla() {
     #endif
 }
 /**
+ * @brief Pausa la ejecución de forma recursiva hasta que el usuario elija continuar,
+ * y luego limpia la pantalla.
+ */
+void esperarParaContinuar() {
+    int continuar =0;
+    cout << "\nIngrese 1 y presione Enter para continuar: " << endl;
+    cin >> continuar;
+
+    if(cin.fail() || continuar != 1) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << ROJO << "Entrada inválida. Por favor, intente de nuevo." << endl << RESET;
+        esperarParaContinuar(); // Llamada recursiva hasta que el usuario ingrese 1
+        return;
+    }
+    cin.ignore(10000, '\n'); // Limpiar el buffer de entrada
+    
+    if (continuar !=1){
+        cout << ROJO << "Entrada inválida. Por favor, intente de nuevo." << endl << RESET;
+        esperarParaContinuar(); // Llamada recursiva hasta que el usuario ingrese 1
+        return;
+    }
+    limpiarPantalla();
+}
+
+/**
  * @brief Carga los estudiantes y sus notas desde un archivo de texto.
  *
  * Cada línea del archivo tiene el formato: nombre nota1 nota2 nota3 nota4.
@@ -74,7 +112,7 @@ void limpiarPantalla() {
 void cargarNotas(vector<vector<float>>& notas, vector<string>& nombres, const string& nombreArchivo) {
     ifstream archivo(nombreArchivo);
     if (!archivo.is_open()) {
-        cerr << "ERROR: no se pudo abrir " << nombreArchivo << " para leer" << endl;
+        cerr << ROJO << "ERROR: no se pudo abrir " << nombreArchivo << " para leer" << endl << RESET;
         return;
     }
     float nota;
@@ -105,7 +143,7 @@ void cargarNotas(vector<vector<float>>& notas, vector<string>& nombres, const st
  */
 void calcularPromedio(const vector<float>& fila, vector<float>& promedios) {
     if (fila.empty()) {
-        cout << "No hay notas para calcular el promedio." << endl;
+        cout << ROJO << "No hay notas para calcular el promedio." << endl << RESET;
         promedios.push_back(0.0f); // Agregar un promedio de 0 si no hay notas
         return;
     }
@@ -291,10 +329,15 @@ float consultarEstudiante(const vector<float> &promedios, int indiceEstudiante) 
  * @param[in] nombres Vector de nombres.
  * @param[in] promedios Vector de promedios (no debe estar vacío).
  */
-void generarReporte(const vector<string>& nombres, const vector<float>& promedios) {
+void generarReporte(const vector<vector<float>>& notas, const vector<string>& nombres, const vector<float>& promedios) {
      const float notaMin = 3.0f; 
      int n=promedios.size(); 
-    
+
+        vector<vector<float>> notasOrdenadas = notas;
+        vector<string> nombresOrdenados = nombres;
+        vector<float> promediosOrdenados = promedios;
+        mergeSort(notasOrdenadas, nombresOrdenados, promediosOrdenados, 0, n - 1, false);
+
        float mayorPromedio = mayor(promedios, 0, n-1 );
        float menorPromedio = menor (promedios, 0, n-1);
        float promedioDePromedios=sumatotal(promedios,0,n-1)/n;
@@ -302,15 +345,15 @@ void generarReporte(const vector<string>& nombres, const vector<float>& promedio
        cout<<"\t Reporte del curso \t"<<endl; 
 
      
-    cout << "Promedio mas alto: " << mayorPromedio << " -> ";
+    cout << AMARILLO << "Promedio mas alto: " << mayorPromedio << " -> " << RESET;
     for (int i = 0; i < n; i++) {
         if (promedios[i] == mayorPromedio) cout << nombres[i] << " ";
     }
     cout << endl;
 
-    cout << "Promedio mas bajo: " << menorPromedio << " -> ";
+    cout << ROJO<< "Promedio mas bajo: " << menorPromedio << " -> " << RESET;
     for (int i = 0; i < n; i++) {
-        if (promedios[i] == menorPromedio) cout << nombres[i] << " ";
+        if (promediosOrdenados[i] == menorPromedio) cout << nombres[i] << " ";
     }
     cout << endl;
 
@@ -318,18 +361,18 @@ void generarReporte(const vector<string>& nombres, const vector<float>& promedio
 
     int aprobados = 0, reprobados = 0;
     for (int i = 0; i < n; i++) {
-        if (promedios[i] >= notaMin) aprobados++;
+        if (promediosOrdenados[i] >= notaMin) aprobados++;
         else reprobados++;
     }
 
-    cout << "\nAprobados (" << aprobados << "):" << endl;
+    cout << VERDE << "\nAprobados (" << aprobados << "):" << endl << RESET;
     for (int i = 0; i < n; i++) {
-        if (promedios[i] >= notaMin) {
-            cout << "  - " << nombres[i] << " (" << promedios[i] << ")" << endl;
+        if (promediosOrdenados[i] >= notaMin) {
+            cout << "  - " << nombresOrdenados[i] << " (" << promediosOrdenados[i] << ")" << endl;
         }
     }
 
-    cout << "\nReprobados (" << reprobados << "):" << endl;
+    cout << ROJO << "\nReprobados (" << reprobados << "):" << endl << RESET;
     for (int i = 0; i < n; i++) {
         if (promedios[i] < notaMin) {
             cout << "  - " << nombres[i] << " (" << promedios[i] << ")" << endl;
@@ -423,12 +466,14 @@ float promedioDePromedios(const vector<float>& v) {
                     cin >> nombreNuevo;
                     
                     int n=nombres.size(); 
-                    mergeSort(notas,nombres,promedios,0, n-1, true);
-                    if (buscarEstudiante(nombres, nombreNuevo, 0, n-1) !=-1) {
-                        cout<<"Ese estudiante ya existe"<<endl; 
-                        break; 
+                    if(n>0){
+                        mergeSort(notas, nombres, promedios, 0, n - 1,true);
+                        if(buscarEstudiante(nombres, nombreNuevo, 0, n - 1) != -1) {
+                            cout << ROJO << "El estudiante " << nombreNuevo << " ya existe en la lista." << endl << RESET;
+                            break; 
+                        }
                     }
-
+                    
                     vector<float>notasNuevas; 
                     float nota; 
                     cout<<"Ingrese las 4 notas del estudiante (entre 0 y 5)"<<endl; 
@@ -437,7 +482,7 @@ float promedioDePromedios(const vector<float>& v) {
                         if (cin.fail()) {
                             cin.clear(); 
                             cin.ignore(10000, '\n');
-                            cout<<"Entrada invalida. porfavor,ingrese un numero valido"<<endl; 
+                            cout<<"Entrada invalida. porfavor,ingrese un numero valido" << ROJO<< " ( si digito una coma ',' y despues de ella digito otro numero, el numero sera redondeado)"<< RESET<< endl; 
                             continue; 
                         }
                         if (nota<0 || nota>5) {
@@ -448,7 +493,7 @@ float promedioDePromedios(const vector<float>& v) {
                     }
                     ofstream archivo("notas.txt", ios::app);
                     if (!archivo.is_open()) {
-                        cerr<<"ERROR: no se pudo abrir notas.txt para escribir"<<endl; 
+                        cerr<< ROJO << "ERROR: no se pudo abrir notas.txt para escribir"<<endl << RESET; 
                         break; 
                     }
                     archivo<<"\n"<<nombreNuevo;
@@ -458,14 +503,13 @@ float promedioDePromedios(const vector<float>& v) {
                     archivo<<endl; 
                     nombres.push_back(nombreNuevo);
                     notas.push_back(notasNuevas);
-                    notas.push_back(notasNuevas);
                     calcularPromedio(notasNuevas,promedios);
-                    cout<<"Estudiante Agregado Exitosamente"<<endl; 
+                    cout<< VERDE << "Estudiante Agregado Exitosamente"<<endl << RESET; 
                     archivo.close(); 
                     break; 
                 }
                 case 5: {
-                    generarReporte(nombres, promedios);
+                    generarReporte(notas, nombres, promedios);
                     cout << "Reporte generado exitosamente." << endl;
                     break; 
                 }
@@ -479,7 +523,9 @@ float promedioDePromedios(const vector<float>& v) {
                 }
             }
         }
-        limpiarPantalla();
+        if (eleccion != 0) {
+            esperarParaContinuar();
+        }
     } 
     while (eleccion != 0); //Esta llave es la del do 
     return 0; 
